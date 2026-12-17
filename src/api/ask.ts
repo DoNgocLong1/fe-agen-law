@@ -6,15 +6,20 @@
  *   data: "<chuỗi JSON>"\n\n   (mỗi chunk text)
  *   event: done\ndata: \n\n    (kết thúc)
  */
+interface IHistoryChat {
+  role: 'user' | 'assistant',
+  content: string,
+}
 export async function streamAsk(
   question: string,
+  history: IHistoryChat[],
   onChunk: (text: string) => void,
   signal?: AbortSignal,
 ): Promise<void> {
   const res = await fetch('/api/ask', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({ question, history }),
     signal,
   })
   if (!res.ok || !res.body) {

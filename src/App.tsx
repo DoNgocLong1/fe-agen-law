@@ -77,6 +77,13 @@ function App() {
     if (!question || streaming) return
 
     const assistantId = ++nextId
+    // Chỉ gửi các cặp hỏi-đáp thành công; bỏ cả cặp nếu câu trả lời lỗi/rỗng để giữ thứ tự user/assistant
+    const history: { role: 'user' | 'assistant'; content: string }[] = []
+    for (let i = 0; i + 1 < messages.length; i += 2) {
+      const [q, a] = [messages[i], messages[i + 1]]
+      if (a.error || !a.content) continue
+      history.push({ role: 'user', content: q.content }, { role: 'assistant', content: a.content })
+    }
     setMessages((prev) => [
       ...prev,
       { id: ++nextId, role: 'user', content: question },
@@ -90,6 +97,7 @@ function App() {
     try {
       await streamAsk(
         question,
+        history,
         (chunk) => updateMessage(assistantId, (m) => ({ ...m, content: m.content + chunk })),
         controller.signal,
       )
