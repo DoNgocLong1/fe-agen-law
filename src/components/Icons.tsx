@@ -67,3 +67,15 @@ export const DocIcon = ({ size = 18 }: IconProps) => (
     <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6zM14 3v6h6M8 13h8M8 17h5" />
   </svg>
 )
+
+export const SparkIcon = ({ size = 18 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" />
+  </svg>
+)
+
+export const DownloadIcon = ({ size = 14 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+  </svg>
+)

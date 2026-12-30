@@ -144,6 +144,58 @@
   max-width: 290px;
 }
 
+.start-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 22px;
+  border: none;
+  border-radius: 18px;
+  color: var(--on-primary);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+  box-shadow: 0 10px 24px rgba(36, 83, 214, 0.3);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.start-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(36, 83, 214, 0.38);
+}
+
+.start-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.start-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.start-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.start-text {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
 .suggest-label {
   align-self: flex-start;
   font-size: 12px;
@@ -282,6 +334,73 @@
 .msg-action:hover {
   background: var(--primary-soft);
   color: var(--primary);
+}
+
+/* Nguồn tham khảo (tải file) */
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.sources-label {
+  padding-left: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.source:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.source-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.source-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.source-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.source-articles {
+  font-size: 12px;
+  color: var(--muted);
 }
 
 /* Markdown trong câu trả lời */

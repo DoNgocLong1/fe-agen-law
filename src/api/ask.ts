@@ -4,8 +4,20 @@
  *
  * Định dạng server trả về:
  *   data: "<chuỗi JSON>"\n\n   (mỗi chunk text)
+ *   event: sources\ndata: [<Source>]\n\n  (các file được trích dẫn, gửi sau text)
  *   event: done\ndata: \n\n    (kết thúc)
  */
+export interface Source {
+  doc_id: string
+  file_name: string
+  url: string // đường dẫn trên backend, ví dụ "/files/ab12cd34ef56"
+  articles: string[]
+  citations: number[]
+}
+
+/** Link tải file nguồn, đi qua proxy /api giống /ask */
+export const sourceDownloadUrl = (s: Source) => `/api${s.url}`
+
 interface IHistoryChat {
   role: 'user' | 'assistant',
   content: string,
@@ -14,6 +26,7 @@ export async function streamAsk(
   question: string,
   history: IHistoryChat[],
   onChunk: (text: string) => void,
+  onSources: (sources: Source[]) => void,
   signal?: AbortSignal,
 ): Promise<void> {
   const res = await fetch('/api/ask', {
@@ -48,7 +61,9 @@ export async function streamAsk(
 
       if (event === 'done') return
       if (dataLines.length === 0) continue
-      onChunk(JSON.parse(dataLines.join('\n')) as string)
+      const data = JSON.parse(dataLines.join('\n'))
+      if (event === 'sources') onSources(data as Source[])
+      else onChunk(data as string)
     }
   }
 }

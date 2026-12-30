@@ -1,13 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { streamAsk } from './api/ask'
+import { sourceDownloadUrl, streamAsk, type Source } from './api/ask'
 import {
   CheckIcon,
   ClockIcon,
   CopyIcon,
   DocIcon,
+  DownloadIcon,
   RefreshIcon,
   ScaleIcon,
   SendIcon,
+  SparkIcon,
   StopIcon,
   WalletIcon,
 } from './components/Icons'
@@ -19,6 +21,7 @@ type Message = {
   role: 'user' | 'assistant'
   content: string
   error?: boolean
+  sources?: Source[]
 }
 
 const SUGGESTIONS = [
@@ -26,6 +29,9 @@ const SUGGESTIONS = [
   { icon: <DocIcon />, text: 'Thời gian thử việc tối đa là bao lâu?' },
   { icon: <ClockIcon />, text: 'Làm thêm giờ được trả lương ra sao?' },
 ]
+
+// Câu hỏi mở đầu để model gọi tool list_tool và giới thiệu các tính năng
+const FEATURES_QUESTION = 'Hệ thống có những tính năng gì?'
 
 let nextId = 0
 
@@ -99,6 +105,7 @@ function App() {
         question,
         history,
         (chunk) => updateMessage(assistantId, (m) => ({ ...m, content: m.content + chunk })),
+        (sources) => updateMessage(assistantId, (m) => ({ ...m, sources })),
         controller.signal,
       )
     } catch (err) {
@@ -167,7 +174,19 @@ function App() {
             </div>
             <h1>Xin chào! 👋</h1>
             <p>Tôi có thể giúp bạn tra cứu quy định trong Bộ luật Lao động Việt Nam.</p>
-            <div className="suggest-label">Gợi ý câu hỏi</div>
+            <button className="start-card" onClick={() => send(FEATURES_QUESTION)}>
+              <span className="start-icon">
+                <SparkIcon />
+              </span>
+              <span className="start-body">
+                <span className="start-title">Lần đầu sử dụng? Bắt đầu tại đây</span>
+                <span className="start-text">
+                  Hỏi <strong>“{FEATURES_QUESTION}”</strong> để xem tôi có thể hỗ trợ bạn những gì.
+                </span>
+              </span>
+              <SendIcon size={18} />
+            </button>
+            <div className="suggest-label">Hoặc thử hỏi ngay</div>
             <div className="suggestions">
               {SUGGESTIONS.map((s) => (
                 <button key={s.text} className="suggestion" onClick={() => send(s.text)}>
@@ -206,6 +225,33 @@ function App() {
                       </span>
                     )}
                   </div>
+                  {!isStreaming && !m.error && m.sources && m.sources.length > 0 && (
+                    <div className="sources">
+                      <div className="sources-label">Nguồn tham khảo</div>
+                      {m.sources.map((s) => (
+                        <a
+                          key={s.doc_id}
+                          className="source"
+                          href={sourceDownloadUrl(s)}
+                          download={s.file_name}
+                          title={`Tải ${s.file_name}`}
+                        >
+                          <span className="source-icon">
+                            <DocIcon size={16} />
+                          </span>
+                          <span className="source-body">
+                            <span className="source-name">
+                              {s.citations.map((n) => `[${n}]`).join('')} {s.file_name}
+                            </span>
+                            {s.articles?.length > 0 && (
+                              <span className="source-articles">{s.articles.join(', ')}</span>
+                            )}
+                          </span>
+                          <DownloadIcon size={16} />
+                        </a>
+                      ))}
+                    </div>
+                  )}
                   {!isStreaming && m.content && !m.error && (
                     <div className="msg-actions">
                       <CopyButton text={m.content} />
@@ -225,7 +271,9 @@ function App() {
             ref={textareaRef}
             rows={1}
             value={input}
-            placeholder="Nhập câu hỏi về luật lao động…"
+            placeholder={
+              messages.length === 0 ? `Thử hỏi: “${FEATURES_QUESTION}”` : 'Nhập câu hỏi về luật lao động…'
+            }
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
           />
